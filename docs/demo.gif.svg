@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540" role="img" aria-label="=8<0F8O 45<> D878G5A:>9 ?5A>G=8FK">
+  <defs>
+    <linearGradient id="D>=" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#07141a"/>
+      <stop offset="100%" stop-color="#12303a"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#D>=)"/>
+  <text x="48" y="64" fill="#e9f1f5" font-family="Segoe UI, sans-serif" font-size="36" font-weight="700">$878G5A:0O 5A>G=8F0</text>
+  <text x="48" y="100" fill="#9bb4bf" font-family="Segoe UI, sans-serif" font-size="18">8409B5 · AB@>9B5 · 27@K209B5 · ?5@52>@0G8209B5</text>
+  <rect x="80" y="420" width="800" height="18" rx="6" fill="#2a9d8f"/>
+  <g>
+    <circle cx="220" cy="180" r="28" fill="#3dd6c6">
+      <animate attributeName="cy" values="180;390;180" dur="2.4s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="320" cy="140" r="22" fill="#f4a261">
+      <animate attributeName="cy" values="140;390;140" dur="2.1s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="430" cy="210" r="18" fill="#4cc9f0">
+      <animate attributeName="cy" values="210;390;210" dur="1.8s" repeatCount="indefinite"/>
+    </circle>
+    <rect x="560" y="320" width="14" height="80" fill="#e76f51">
+      <animateTransform attributeName="transform" type="rotate" values="0 567 400; -75 567 400; 0 567 400" dur="2.6s" repeatCount="indefinite"/>
+    </rect>
+    <rect x="590" y="320" width="14" height="80" fill="#f4a261">
+      <animateTransform attributeName="transform" type="rotate" values="0 597 400; 70 597 400; 0 597 400" dur="2.8s" begin="0.4s" repeatCount="indefinite"/>
+    </rect>
+    <circle cx="720" cy="260" r="40" fill="none" stroke="#ef476f" stroke-width="4" opacity="0.8">
+      <animate attributeName="r" values="10;70;10" dur="1.6s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0.9;0;0.9" dur="1.6s" repeatCount="indefinite"/>
+    </circle>
+  </g>
+</svg>

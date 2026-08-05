@@ -1,0 +1,37 @@
+{
+  "name": "physics-playground-matterjs-magic",
+  "version": "1.0.0",
+  "description": "Интерактивная физическая песочница на Matter.js",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:all": "vitest run && playwright test",
+    "lint": "tsc --noEmit"
+  },
+  "keywords": [
+    "physics",
+    "matter.js",
+    "playground",
+    "canvas"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/manrope": "^5.3.0",
+    "matter-js": "^0.20.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/matter-js": "^0.19.7",
+    "jsdom": "^30.0.1",
+    "symbol-tree": "^3.2.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3",
+    "vitest": "^2.1.8"
+  }
+}
