@@ -1,12 +1,14 @@
 import type { Инструмент } from '../core/scene';
 import type { РежимГравитации } from '../utils/gravity';
 import { названиеРежимаГравитации } from '../utils/gravity';
+import { СПИСОК_УРОВНЕЙ, type IdУровня } from '../levels/levels';
 
 export interface ОбработчикиUI {
   наИнструмент: (инструмент: Инструмент) => void;
   наГравитацию: (режим: РежимГравитации) => void;
   наОчистку: () => void;
   наСброс: () => void;
+  наУровень: (id: IdУровня) => void;
   наЗвук: (включён: boolean) => void;
   наЧастицы: (количество: number) => void;
   наПереворот: () => void;
@@ -34,12 +36,14 @@ export function создатьИнтерфейс(
     гравитация: РежимГравитации;
     звукВключён: boolean;
     количествоЧастиц: number;
+    уровень: IdУровня;
   },
   обработчики: ОбработчикиUI,
 ): {
   областьСцены: HTMLElement;
   обновитьСтатус: (текст: string) => void;
   обновитьПереворот: (вкл: boolean) => void;
+  обновитьУровень: (id: IdУровня) => void;
 } {
   корень.innerHTML = `
     <header class="шапка">
@@ -59,6 +63,16 @@ export function создатьИнтерфейс(
 
     <main class="макет">
       <aside class="панель" aria-label="Панель инструментов">
+        <section class="панель__блок" aria-labelledby="заголовок-уровни">
+          <h2 id="заголовок-уровни" class="панель__заголовок">Меню уровней</h2>
+          <div class="панель__группа" role="listbox" aria-label="Готовые сцены" id="группа-уровни"></div>
+          <div class="панель__ряд панель__ряд--сброс">
+            <button type="button" class="кнопка кнопка--акцент" id="кнопка-сброс" aria-label="Сбросить сцену">
+              Сбросить сцену
+            </button>
+          </div>
+        </section>
+
         <section class="панель__блок" aria-labelledby="заголовок-инструменты">
           <h2 id="заголовок-инструменты" class="панель__заголовок">Инструменты</h2>
           <div class="панель__группа" role="toolbar" aria-label="Выбор инструмента" id="группа-инструменты"></div>
@@ -92,9 +106,6 @@ export function создатьИнтерфейс(
           <h2 id="заголовок-сцена" class="панель__заголовок">Сцена</h2>
           <div class="панель__ряд">
             <button type="button" class="кнопка" id="кнопка-очистить" aria-label="Удалить все динамические объекты">Очистить</button>
-            <button type="button" class="кнопка" id="кнопка-сброс" aria-label="Сбросить сцену к начальному виду">Сбросить</button>
-          </div>
-          <div class="панель__ряд">
             <button type="button" class="кнопка кнопка--вторичная" id="кнопка-экспорт" aria-label="Экспортировать сцену в JSON">Экспорт</button>
             <label class="кнопка кнопка--вторичная кнопка--файл" for="поле-импорт">
               Импорт
@@ -116,6 +127,29 @@ export function создатьИнтерфейс(
       <p>Без сервера · данные в локальном хранилище · работает офлайн после загрузки</p>
     </footer>
   `;
+
+  const группаУровни = корень.querySelector('#группа-уровни') as HTMLElement;
+  for (const уровень of СПИСОК_УРОВНЕЙ) {
+    const кнопка = document.createElement('button');
+    кнопка.type = 'button';
+    кнопка.className = 'кнопка-уровень';
+    кнопка.dataset.уровень = уровень.id;
+    кнопка.setAttribute('role', 'option');
+    кнопка.setAttribute('aria-selected', String(уровень.id === начальные.уровень));
+    кнопка.setAttribute('aria-label', `Уровень: ${уровень.название}`);
+    кнопка.title = уровень.описание;
+    кнопка.innerHTML = `<span class="кнопка-уровень__имя">${уровень.название}</span><span class="кнопка-уровень__описание">${уровень.описание}</span>`;
+    кнопка.addEventListener('click', () => {
+      for (const эл of группаУровни.querySelectorAll('[aria-selected]')) {
+        эл.setAttribute('aria-selected', 'false');
+      }
+      кнопка.setAttribute('aria-selected', 'true');
+      const подсказка = корень.querySelector('#подсказка-сцены');
+      if (подсказка) подсказка.textContent = уровень.описание;
+      обработчики.наУровень(уровень.id);
+    });
+    группаУровни.appendChild(кнопка);
+  }
 
   const группаИнструменты = корень.querySelector('#группа-инструменты') as HTMLElement;
   for (const инструмент of ИНСТРУМЕНТЫ) {
@@ -218,6 +252,11 @@ export function создатьИнтерфейс(
     обновитьПереворот: (вкл: boolean) => {
       кнопкаПереворот.setAttribute('aria-pressed', String(вкл));
       document.documentElement.classList.toggle('перевёрнуто', вкл);
+    },
+    обновитьУровень: (id: IdУровня) => {
+      for (const эл of группаУровни.querySelectorAll<HTMLElement>('[data-уровень]')) {
+        эл.setAttribute('aria-selected', String(эл.dataset.уровень === id));
+      }
     },
   };
 }

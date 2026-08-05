@@ -4,6 +4,11 @@ import {
   гравитацияСУчётомПереворота,
   type РежимГравитации,
 } from '../utils/gravity';
+import {
+  построитьУровень,
+  УРОВЕНЬ_ПО_УМОЛЧАНИЮ,
+  type IdУровня,
+} from '../levels/levels';
 
 const { Engine, Render, Runner, Bodies, Composite, Mouse, MouseConstraint, Events, Body } =
   Matter;
@@ -17,6 +22,7 @@ export interface СостояниеСцены {
   гравитация: РежимГравитации;
   перевёрнуто: boolean;
   количествоЧастиц: number;
+  уровень: IdУровня;
 }
 
 /**
@@ -46,6 +52,7 @@ export class ФизическаяСцена {
       гравитация: 'вниз',
       перевёрнуто: false,
       количествоЧастиц: 40,
+      уровень: УРОВЕНЬ_ПО_УМОЛЧАНИЮ,
       ...начальное,
     };
 
@@ -80,7 +87,7 @@ export class ФизическаяСцена {
     this.бегунок = Runner.create();
     this.создатьСтены();
     this.настроитьМышь();
-    this.создатьСтартовыеДомино();
+    this.загрузитьУровень(this.состояние.уровень);
 
     Render.run(this.отрисовка);
     Runner.run(this.бегунок, this.движок);
@@ -188,18 +195,24 @@ export class ФизическаяСцена {
   }
 
   очиститьДинамику(): void {
-    const тела = this.получитьДинамическиеТела();
-    Composite.remove(this.мир, тела);
-    for (const о of this.рэгдоллы) {
-      Composite.remove(this.мир, о);
-    }
-    this.рэгдоллы = [];
+    this.очиститьСодержимоеУровня();
     логгер.инфо('Динамические тела очищены');
   }
 
+  загрузитьУровень(id: IdУровня): void {
+    this.состояние.уровень = id;
+    this.очиститьСодержимоеУровня();
+    const содержимое = построитьУровень(id, this.состояние.ширина, this.состояние.высота);
+    Composite.add(this.мир, содержимое.тела);
+    if (содержимое.связи.length > 0) {
+      Composite.add(this.мир, содержимое.связи);
+      this.рэгдоллы.push(...содержимое.связи);
+    }
+    логгер.инфо('Уровень загружен', { id });
+  }
+
   сброситьСцену(): void {
-    this.очиститьДинамику();
-    this.создатьСтартовыеДомино();
+    this.загрузитьУровень(this.состояние.уровень);
   }
 
   получитьХолст(): HTMLCanvasElement {
@@ -287,38 +300,16 @@ export class ФизическаяСцена {
     }
   }
 
-  private создатьСтартовыеДомино(): void {
-    const { ширина, высота } = this.состояние;
-    const базаY = высота - 40;
-    const стартX = Math.min(ширина * 0.25, 120);
-    const штук = Math.min(12, Math.floor((ширина - стартX - 40) / 28));
-    const тела: Matter.Body[] = [];
-
-    for (let i = 0; i < штук; i += 1) {
-      const домино = Bodies.rectangle(стартX + i * 28, базаY - 35, 12, 70, {
-        chamfer: { radius: 2 },
-        friction: 0.6,
-        restitution: 0.05,
-        density: 0.002,
-        render: {
-          fillStyle: i % 2 === 0 ? '#f4a261' : '#e76f51',
-          strokeStyle: '#0b1c24',
-          lineWidth: 1,
-        },
-        label: 'домино',
-      });
-      тела.push(домино);
-    }
-
-    // Платформа-основание
-    const платформа = Bodies.rectangle(ширина * 0.55, высота - 18, ширина * 0.7, 16, {
-      isStatic: true,
-      chamfer: { radius: 4 },
-      render: { fillStyle: '#2a9d8f' },
-      label: 'основание',
+  /** Удаляет всё, кроме стен и мышиного ограничения */
+  private очиститьСодержимоеУровня(): void {
+    const меткиСтен = new Set(['стена', 'пол', 'потолок', 'стена-лево', 'стена-право']);
+    const тела = Composite.allBodies(this.мир).filter((тело) => !меткиСтен.has(тело.label));
+    const связи = Composite.allConstraints(this.мир).filter((связь) => {
+      if (!this.ограничениеМыши) return true;
+      return связь !== this.ограничениеМыши.constraint;
     });
-
+    if (тела.length) Composite.remove(this.мир, тела);
+    if (связи.length) Composite.remove(this.мир, связи);
     this.рэгдоллы = [];
-    Composite.add(this.мир, [...тела, платформа]);
   }
 }

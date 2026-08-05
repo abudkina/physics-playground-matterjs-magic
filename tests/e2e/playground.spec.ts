@@ -46,9 +46,29 @@ test.describe('Критические сценарии песочницы', () =
 
   test('очистка и сброс сцены', async ({ page }) => {
     await page.getByRole('button', { name: 'Удалить все динамические объекты' }).click();
-    await expect(page.getByText('Объекты удалены')).toBeVisible();
-    await page.getByRole('button', { name: 'Сбросить сцену к начальному виду' }).click();
-    await expect(page.getByText('Сцена сброшена')).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Объекты удалены' }).or(page.getByText('Объекты удалены').first())).toBeVisible();
+    await page.getByRole('button', { name: 'Сбросить сцену' }).click();
+    await expect(page.locator('#статус')).toContainText('Сцена сброшена');
+  });
+
+  test('меню уровней загружает домино и верёвки', async ({ page }) => {
+    await expect(page.getByRole('heading', { name: 'Меню уровней' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Сбросить сцену' })).toBeVisible();
+
+    await page.getByRole('option', { name: 'Уровень: Верёвки' }).click();
+    await expect(page.getByRole('option', { name: 'Уровень: Верёвки' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(page.locator('#статус')).toContainText('Верёвки');
+    await expect(page.locator('.тост').filter({ hasText: 'Загружен уровень' })).toBeVisible();
+
+    await page.getByRole('option', { name: 'Уровень: Домино' }).click();
+    await expect(page.getByRole('option', { name: 'Уровень: Домино' })).toHaveAttribute(
+      'aria-selected',
+      'true',
+    );
+    await expect(page.locator('#статус')).toContainText('Домино');
   });
 
   test('жест на сцене создаёт шар', async ({ page }) => {

@@ -186,8 +186,59 @@ body {
   background: transparent;
 }
 
-.кнопка--вторичная {
-  background: rgba(42, 157, 143, 0.18);
+.кнопка--акцент {
+  width: 100%;
+  background: linear-gradient(135deg, rgba(61, 214, 198, 0.4), rgba(244, 162, 97, 0.28));
+  border-color: var(--акцент);
+}
+
+.панель__ряд--сброс {
+  margin-top: 10px;
+}
+
+.кнопка-уровень {
+  flex: 1 1 100%;
+  text-align: left;
+  display: grid;
+  gap: 4px;
+  appearance: none;
+  border: 1px solid var(--линия);
+  background: rgba(7, 20, 26, 0.55);
+  color: var(--текст);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.кнопка-уровень:hover {
+  border-color: rgba(61, 214, 198, 0.55);
+}
+
+.кнопка-уровень:focus-visible {
+  outline: 3px solid rgba(61, 214, 198, 0.65);
+  outline-offset: 2px;
+}
+
+.кнопка-уровень[aria-selected='true'] {
+  background: linear-gradient(135deg, rgba(61, 214, 198, 0.35), rgba(244, 162, 97, 0.22));
+  border-color: var(--акцент);
+}
+
+.кнопка-уровень__имя {
+  display: block;
+}
+
+.кнопка-уровень__описание {
+  display: block;
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: var(--текст-приглушён);
 }
 
 .кнопка--файл {
