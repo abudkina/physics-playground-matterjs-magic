@@ -34,7 +34,9 @@ npm run dev
 
 Откройте адрес Vite (по умолчанию `http://localhost:5288`).
 
-Сборка для продакшена:
+Демо на GitHub Pages: https://abudkina.github.io/physics-playground-matterjs-magic/
+
+Сборка для продакшена (результат в `docs/` для GitHub Pages):
 
 ```bash
 npm run build
